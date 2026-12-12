@@ -100,7 +100,7 @@ export default function AppShell({ nav, bottomTabs = false, userEmail, userRole,
           <UserMenu variant="avatar" userEmail={userEmail} userRole={userRole} onLogout={onLogout} />
         </header>
 
-        <main id="main" tabIndex={-1} className={cn('mx-auto w-full max-w-7xl flex-1 px-4 py-5 outline-none sm:px-6 lg:py-8', bottomTabs && 'pb-24 lg:pb-8')}>
+        <main id="main" tabIndex={-1} className={cn('mx-auto w-full max-w-7xl flex-1 px-4 py-5 outline-none sm:px-6 lg:py-8', bottomTabs && 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8')}>
           {children}
         </main>
       </div>
@@ -112,7 +112,7 @@ export default function AppShell({ nav, bottomTabs = false, userEmail, userRole,
             <RDialog.Overlay className="fixed inset-0 z-40 bg-scrim animate-fade-in motion-reduce:animate-none lg:hidden" />
             <RDialog.Content
               aria-describedby={undefined}
-              className="fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col bg-surface font-sans text-fg shadow-dialog animate-drawer-in focus:outline-hidden motion-reduce:animate-none lg:hidden"
+              className="fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col bg-surface pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] font-sans text-fg shadow-dialog animate-drawer-in focus:outline-hidden motion-reduce:animate-none lg:hidden"
             >
               <div className="flex items-center justify-between pr-2">
                 {brand}

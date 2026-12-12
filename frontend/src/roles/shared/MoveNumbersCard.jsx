@@ -5,6 +5,7 @@ import { Trash2 } from 'lucide-react'
 import { supabase } from '../../supabase'
 import { Banner, Button, Card, CardBody, CardFooter, CardHeader, Combobox, Field, Input, Select } from '../../ui'
 import { useT } from '../../i18n/useT'
+import { notifyNumbers } from '../../hooks/usePush'
 
 const SETS = ['Set A', 'Set B', 'Set C']
 const CHUNK = 500
@@ -83,6 +84,8 @@ export default function MoveNumbersCard({
       moved += ids.length
       if (batch.length < limit) break
     }
+
+    if (moved > 0) notifyNumbers(person, moved)
 
     if (!failure || moved > 0) {
       setStatus({

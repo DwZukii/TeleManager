@@ -72,7 +72,8 @@ Agents work on phones all day, and admins and managers use both. Every screen is
 - Tap targets at least 44px on phones (`Button size="lg"` for the main action).
 - `DataTable` handles the phone layout; don't build a second mobile list.
 - Agents get bottom tabs; everyone else gets the slide-in menu.
-- Every role has a Settings page (`roles/shared/SettingsPage.jsx`) in sections (`SettingsSection`): Account, Messages (WhatsApp app and birthday greeting for agents, managers and admins; agents also get their own lead scripts), Display (language, light or dark, text size), Help, then Sign out. Text size sets the root font size, so size things in rem (Tailwind's defaults) and they scale with it. The profile button only links to Settings and signs out. Agents' bottom bar stays at three tabs: a nav item with `tab: false` shows in the sidebar but not there.
+- The app can be installed and then runs full screen, so nothing but us keeps it clear of an iPhone's notch and home indicator. Anything fixed to the bottom or a side of the screen needs `env(safe-area-inset-*)` padding there, as the bottom tabs, `Dialog` and the slide-in menu have.
+- Every role has a Settings page (`roles/shared/SettingsPage.jsx`) in sections (`SettingsSection`): Account, This device (installing the app, and notifications for everyone but general managers), Messages (WhatsApp app and birthday greeting for agents, managers and admins; agents also get their own lead scripts), Display (language, light or dark, text size), Help, then Sign out. Text size sets the root font size, so size things in rem (Tailwind's defaults) and they scale with it. The profile button only links to Settings and signs out. Agents' bottom bar stays at three tabs: a nav item with `tab: false` shows in the sidebar but not there.
 
 ## Accessibility
 
@@ -90,6 +91,8 @@ This was a redesign of the interface, not of how the app works. In particular:
 - An import never creates a second copy of a number: `leads.phone_number` is unique across everyone's pools, whoever holds the number. Before saving, `locate_phones` says which numbers are already in and broadly where (your pool, with agents, the admin pool, other teams), and the import says so. It only ever gives that one word per number, never whose pool or which agent.
 - Lead notes save on their own when the box loses focus, but only if the text changed, because every save puts the lead back in the admin and manager review queue.
 - The agents' tour starts by itself once per device for an agent with no worked numbers, after the sign-in prompt, and again from Settings, Help, Show me around. Inside a number it uses a practice number (`PracticeLeadPanel`) that saves nothing, so the tour never changes a status or the team's counts. When a screen it points at changes, check the tour still finds its marks.
+- Notifications are turned on per device in Settings, This device (`hooks/usePush.js`). Handing out numbers sends one for the whole hand-out, not one per batch (`notifyNumbers`), and a daily database job sends the morning one at 9:00. Both go through `supabase/functions/notify`, which has the wording in `messages.ts`. They stop on a device when its owner signs out and start again when the same person signs back in.
+- `public/sw.js` only shows notifications and opens the app. Don't add caching to it: people could be left on an old version.
 - Only admins move agents between managers. Managers can't, by the owner's decision.
 - Retired statuses (`Thinking`, `Called (No Answer)`) still exist in the data. They are display aliases in `ui/status.js`. Don't rewrite rows without the owner's say-so.
 

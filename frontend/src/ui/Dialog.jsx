@@ -18,7 +18,7 @@ const touchScreen = () => window.matchMedia('(pointer: coarse)').matches
 const PLACEMENTS = {
   center:
     'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card sm:pb-0 sm:animate-pop-in',
-  side: 'sm:inset-y-0 sm:left-auto sm:right-0 sm:h-dvh sm:max-h-dvh sm:w-[min(36rem,calc(100%-3rem))] sm:rounded-none sm:rounded-l-card sm:pb-0 sm:animate-panel-in',
+  side: 'sm:inset-y-0 sm:left-auto sm:right-0 sm:h-dvh sm:max-h-dvh sm:w-[min(36rem,calc(100%-3rem))] sm:rounded-none sm:rounded-l-card sm:pr-[env(safe-area-inset-right)] sm:animate-panel-in',
 }
 
 /**

@@ -21,6 +21,9 @@ export function setTheme(theme) {
   else delete document.documentElement.dataset.theme
   // "only light" also tells the browser not to darken the page by itself.
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', dark ? 'dark' : 'only light')
+  // The phone's status bar above the app matches its top bar.
+  const surface = getComputedStyle(document.documentElement).getPropertyValue('--color-surface').trim()
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', surface)
   try {
     localStorage.setItem(KEY, dark ? 'dark' : 'light')
   } catch {

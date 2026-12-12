@@ -169,6 +169,8 @@ export const rpc = {
   get_gm_agent_stats: ({ manager_emails }) =>
     statsFor(profiles.filter((p) => manager_emails.includes(p.manager_email)).map((p) => p.email)),
   check_duplicate_phones: () => [],
+  save_push_device: () => null,
+  remove_push_device: () => null,
   employer_names: () =>
     [...new Set(customers.map((c) => c.employer_name).filter(Boolean))].sort().map((name) => ({ name })),
   locate_phones: ({ phone_numbers }) =>
@@ -208,4 +210,12 @@ export const functions = {
     for (const p of profiles) if ((body.gmManagers ?? []).includes(p.email)) p.general_manager_email = email
     return { status: 200, json: { ok: true, email } }
   },
+  // Says yes to everything and sends nothing. The key is the example in RFC 8291.
+  notify: ({ action }) => ({
+    status: 200,
+    json:
+      action === 'key'
+        ? { ok: true, publicKey: 'BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8' }
+        : { ok: true, sent: 1 },
+  }),
 }

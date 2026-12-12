@@ -189,6 +189,14 @@
     color: var(--color-fg);
   }
 
+  /* A phone held sideways: keep the page clear of the notch. Zero everywhere
+     else. Anything fixed to the side of the screen needs its own. Not on body:
+     an open dialog resets the padding there, and the page would jump. */
+  #root {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
   /* Text size from Settings (hooks/useTextSize.js). Sizes and spacing are in
      rem, so the whole interface scales with the root font size. */
   html[data-text-size="lg"] {

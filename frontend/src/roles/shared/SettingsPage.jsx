@@ -7,6 +7,8 @@ import { isAndroid, isIOS, setWaBusiness, useWaBusiness } from '../../hooks/useW
 import { useMyScript, useSaveScript, useStandardScript } from '../../hooks/useMyScript'
 import { TEXT_SIZES, setTextSize, useTextSize } from '../../hooks/useTextSize'
 import { THEMES, setTheme, useTheme } from '../../hooks/useTheme'
+import { install, useInstallWay } from '../../hooks/useInstall'
+import { sendTestPush, turnOffPush, turnOnPush, usePushStatus } from '../../hooks/usePush'
 import ProfileDialog from '../../shell/ProfileDialog'
 import PasswordDialog from '../../shell/PasswordDialog'
 import FeedbackDialog from '../../shell/FeedbackDialog'
@@ -42,8 +44,9 @@ function Row({ title, body, children }) {
 
 /**
  * SettingsPage — everything about the signed-in person's own account, for
- * every role, in groups: Account, Messages (everyone with a customers page),
- * Display, Help, then Sign out. `children` adds a role's own sections before
+ * every role, in groups: Account, This device (the app's icon and
+ * notifications), Messages (everyone with a customers page), Display, Help,
+ * then Sign out. `children` adds a role's own sections before
  * Sign out (the admin's clean-up jobs). `onStartTour` adds "Show me around"
  * to Help, for a role that has a tour (agents).
  */
@@ -74,6 +77,8 @@ export default function SettingsPage({ userEmail, userRole, onLogout, canReport 
           </Row>
         </Card>
       </SettingsSection>
+
+      <DeviceSettings userEmail={userEmail} userRole={userRole} action={action} />
 
       {/* General managers have no customers page, so nothing to send. */}
       {userRole !== 'general_manager' && <MessageSettings userEmail={userEmail} userRole={userRole} action={action} />}
@@ -145,6 +150,84 @@ export default function SettingsPage({ userEmail, userRole, onLogout, canReport 
       <PasswordDialog open={dialog === 'password'} onOpenChange={close} userEmail={userEmail} />
       {canReport && <FeedbackDialog open={dialog === 'feedback'} onOpenChange={close} userEmail={userEmail} userRole={userRole} />}
     </div>
+  )
+}
+
+/**
+ * The app's own icon on this phone or computer, and notifications on it.
+ * Nothing is ever sent to a general manager, so they only get the first.
+ */
+function DeviceSettings({ userEmail, userRole, action }) {
+  const t = useT()
+  const { lang } = useLanguage()
+  const way = useInstallWay()
+  const status = usePushStatus(userEmail)
+  const [busy, setBusy] = useState(null)
+  const notified = userRole !== 'general_manager'
+  if (!way && !notified) return null
+
+  async function run(name, job) {
+    setBusy(name)
+    try {
+      await job()
+    } catch (error) {
+      toast.error(t('push.failed', { error: error.message }))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const turnOn = () =>
+    run('switch', async () => {
+      if ((await turnOnPush(userEmail, lang)) !== 'granted') return
+      toast.success(t('push.turnedOn'))
+      // The real thing, all the way round, is the best proof that it works.
+      if (!(await sendTestPush())) toast.error(t('push.testFailed'))
+    })
+
+  const test = () =>
+    run('test', async () => {
+      if (await sendTestPush()) toast.success(t('push.testSent'))
+      else toast.error(t('push.testFailed'))
+    })
+
+  const can = status === 'on' || status === 'off' || status === 'checking'
+
+  return (
+    <SettingsSection title={t('settings.device')}>
+      <Card as="div">
+        {way && (
+          <Row title={t('install.title')} body={way === 'iphone' ? t('install.iphone') : t('install.body')}>
+            {way === 'button' && (
+              <Button variant="secondary" className={action} onClick={install}>
+                {t('install.run')}
+              </Button>
+            )}
+          </Row>
+        )}
+        {notified && (
+          <Row title={t('push.title')} body={can ? t(`push.body.${userRole}`) : t(`push.${status}`)}>
+            {status === 'off' && (
+              <Button variant="secondary" className={action} loading={busy === 'switch'} onClick={turnOn}>
+                {t('push.turnOn')}
+              </Button>
+            )}
+            {status === 'on' && (
+              <Button variant="secondary" className={action} loading={busy === 'switch'} onClick={() => run('switch', turnOffPush)}>
+                {t('push.turnOff')}
+              </Button>
+            )}
+          </Row>
+        )}
+        {notified && status === 'on' && (
+          <Row title={t('push.test')} body={isAndroid() ? t('push.testBodyAndroid') : t('push.testBody')}>
+            <Button variant="secondary" className={action} loading={busy === 'test'} onClick={test}>
+              {t('push.testRun')}
+            </Button>
+          </Row>
+        )}
+      </Card>
+    </SettingsSection>
   )
 }
 

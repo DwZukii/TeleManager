@@ -2,6 +2,7 @@ import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/dm-sans'
 import './index.css'
+import './hooks/useInstall' // early, to catch the browser's offer to install the app
 import { applyTextSize } from './hooks/useTextSize'
 
 // Before the first paint, so the page does not jump to the chosen size.

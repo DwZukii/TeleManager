@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { supabase } from './supabase'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { useVersionCheck } from './hooks/useVersionCheck'
+import { pausePush, usePushSync } from './hooks/usePush'
 import LanguageProvider from './i18n/LanguageProvider'
 import { useT } from './i18n/useT'
 import { Banner, Button, Dialog, Field, Input, Toaster } from './ui'
@@ -86,6 +87,7 @@ function Root() {
   }, [])
 
   const handleLogout = async () => {
+    await pausePush() // needs the session, so before it ends
     await supabase.auth.signOut()
     setUserRole(null)
     setUserEmail(null)
@@ -111,9 +113,10 @@ function Root() {
   return (
     <Suspense fallback={<Splash />}>
       <Toaster />
+      <PushSync email={userEmail} />
 
       {updateAvailable && (
-        <div className="fixed inset-x-4 bottom-4 z-50 font-sans sm:inset-x-auto sm:right-5 sm:w-96">
+        <div className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 font-sans sm:inset-x-auto sm:right-5 sm:w-96">
           <Banner
             tone="info"
             title={t('update.title')}
@@ -139,6 +142,12 @@ function Root() {
       {needsGate && <ContactGate userEmail={userEmail} details={details} onDone={() => setIsProfileComplete(true)} />}
     </Suspense>
   )
+}
+
+/** Draws nothing. On its own because it follows the address, and all of Root would redraw with it. */
+function PushSync({ email }) {
+  usePushSync(email)
+  return null
 }
 
 /**

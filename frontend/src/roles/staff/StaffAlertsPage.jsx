@@ -1,13 +1,15 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Bell, Cake, Inbox, MessageCircle, X } from 'lucide-react'
 import { supabase } from '../../supabase'
-import { Button, Card, EmptyState, IconButton, PageHeader } from '../../ui'
+import { Banner, Button, Card, EmptyState, IconButton, PageHeader } from '../../ui'
 import { useLanguage, useT } from '../../i18n/useT'
 import { formatDate } from '../../i18n/format'
 import { useWaBusiness } from '../../hooks/useWaBusiness'
 import { fillName, useMyScript, useStandardScript } from '../../hooks/useMyScript'
 import { useUndoToast } from '../../hooks/useUndoToast'
+import { usePushStatus } from '../../hooks/usePush'
 import { getWhatsAppUrl } from './links'
 
 const LOCALES = { en: 'en-MY', ms: 'ms-MY' }
@@ -159,6 +161,8 @@ export default function StaffAlertsPage({
         description={totalNotifCount > 0 ? t('alerts.unread', { count: totalNotifCount }) : t('alerts.clear')}
       />
 
+      <PushInvite userEmail={userEmail} />
+
       {totalNotifCount === 0 ? (
         <Card>
           <EmptyState title={t('alerts.emptyTitle')} description={t('alerts.emptyBody')} />
@@ -178,6 +182,45 @@ export default function StaffAlertsPage({
         ))
       )}
     </div>
+  )
+}
+
+const inviteKey = (email) => `telemanager_push_invite_${email}`
+
+/** Points to Settings, where these can be turned on as notifications, until they are or it is waved away. */
+function PushInvite({ userEmail }) {
+  const t = useT()
+  const status = usePushStatus(userEmail)
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return localStorage.getItem(inviteKey(userEmail)) === 'no'
+    } catch {
+      return false
+    }
+  })
+  if (hidden || (status !== 'off' && status !== 'install')) return null
+
+  function dismiss() {
+    setHidden(true)
+    try {
+      localStorage.setItem(inviteKey(userEmail), 'no')
+    } catch {
+      // hidden until the page is opened again
+    }
+  }
+
+  return (
+    <Banner tone="info" title={t('push.inviteTitle')}>
+      <p>{t('push.inviteBody')}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button as={Link} to="/settings" size="sm">
+          {t('push.inviteSetUp')}
+        </Button>
+        <Button variant="ghost" size="sm" onClick={dismiss}>
+          {t('push.inviteLater')}
+        </Button>
+      </div>
+    </Banner>
   )
 }
 

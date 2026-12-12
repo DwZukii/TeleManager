@@ -4,10 +4,19 @@
     <meta charset="UTF-8" />
     <!-- ?v= makes browsers drop their saved copy of the old icon; bump it when the logo changes. -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <!-- Lets people add the app to their home screen, where it opens full screen. The icons
+         in public/icons are the logo above; redraw them too when it changes. use-credentials
+         lets it load on Vercel's test links, which are behind a sign-in. -->
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <!-- maximum-scale stops Android Chrome zooming in when a field is focused and staying
          zoomed afterwards, which made dialogs look too wide for the phone. The cost: no
-         pinch-zoom on Android. iPhones ignore it for pinching. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+         pinch-zoom on Android. iPhones ignore it for pinching.
+         viewport-fit=cover makes env(safe-area-inset-*) work, so bars at the edge of the
+         screen can keep clear of an iPhone's home indicator and notch. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+    <!-- The phone's status bar, matched to the app's top bar (the surface colour). -->
+    <meta name="theme-color" content="#ffffff" />
     <!-- The app is light unless dark is chosen in Settings. "only" stops Chrome on a phone
          in dark mode from darkening the page by itself, which made it look black. -->
     <meta name="color-scheme" content="only light" />
@@ -17,6 +26,7 @@
         if (localStorage.getItem('telemanager_theme') === 'dark') {
           document.documentElement.dataset.theme = 'dark'
           document.querySelector('meta[name="color-scheme"]').content = 'dark'
+          document.querySelector('meta[name="theme-color"]').content = '#18212f'
         }
       } catch {
         // storage unavailable: stay light
