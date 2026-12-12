@@ -140,7 +140,12 @@ export const web_leads = [
   { id: 'wl-2', full_name: 'Sample Enquirer Two', phone_number: '60191110002', email: null, employer_name: 'Demo Corp', age: 41, location: 'luarBandar', gross_salary: 3600, existing_commitment: 1200, deduction_type: 'direct', tenure_years: 7, estimated_low: 20000, estimated_high: 30000, affordable_installment: 500, status: 'Contacted', admin_notes: 'Called, will send payslip.', already_in_pool: true, source: 'landing_page_v1', lang: 'en', utm_source: 'google', created_at: iso(DAY), updated_at: iso(DAY / 2), handled_by: USERS.admin.email },
 ]
 
-export const tables = { profiles, leads, customers, customer_reminders, feedback, web_leads, customer_notes: [], customer_documents: [] }
+// When each agent last worked a number: some today, some a while ago, and two
+// who never have.
+const LAST_ACTIVE = [3 * DAY, 4 * 60_000, 26 * 3_600_000, null, 47 * 60_000, 12 * DAY, 400 * DAY, 2 * 3_600_000, 90 * DAY, null, 30 * DAY, 5 * DAY]
+export const agent_activity = agents.flatMap((agent, i) => (LAST_ACTIVE[i] == null ? [] : [{ email: agent.email, last_active_at: iso(LAST_ACTIVE[i]) }]))
+
+export const tables = { profiles, agent_activity, leads, customers, customer_reminders, feedback, web_leads, customer_notes: [], customer_documents: [] }
 
 // ─── RPCs ────────────────────────────────────────────────────────────────────
 

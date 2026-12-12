@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../supabase'
 import { useEffect } from 'react'
+import { fetchLastActive } from './agentActivity'
 
 export function useAdminData(userEmail, userRole) {
   const queryClient = useQueryClient()
@@ -36,10 +37,11 @@ export function useAdminData(userEmail, userRole) {
 
       const setKeys = ['Set A', 'Set B', 'Set C', 'External / Manual'];
 
-      const [profilesRes, feedbackRes, countsRes] = await Promise.all([
+      const [profilesRes, feedbackRes, countsRes, lastActive] = await Promise.all([
         supabase.from('profiles').select('id, email, role, manager_email, full_name, contact_number, general_manager_email'),
         supabase.from('feedback').select('*').order('created_at', { ascending: false }),
-        supabase.rpc('get_set_counts', { p_owner: userEmail }) // Replaces looping 4 count queries
+        supabase.rpc('get_set_counts', { p_owner: userEmail }), // Replaces looping 4 count queries
+        fetchLastActive()
       ]);
 
       if (profilesRes.error) throw profilesRes.error;
@@ -125,6 +127,7 @@ export function useAdminData(userEmail, userRole) {
           email: agent.email,
           full_name: agent.full_name || null,
           contact_number: agent.contact_number || null,
+          last_active_at: lastActive.get(agent.email) ?? null,
           manager_email: agent.manager_email || null,
           manager: agent.manager_email || 'Unassigned',
           total: 0, accepted: 0, pending: 0, called: 0, whatsapp: 0, rejected: 0, thinking: 0, invalid: 0

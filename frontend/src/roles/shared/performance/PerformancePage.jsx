@@ -19,10 +19,16 @@ import {
   getStatusMeta,
   sortRows,
 } from '../../../ui'
-import { useT } from '../../../i18n/useT'
+import { useLanguage, useT } from '../../../i18n/useT'
+import { formatLast, formatWhen } from '../../../i18n/format'
 import { ActivityChart, StatusBreakdown } from './Charts'
+import ManagersTable from './ManagersTable'
 
 const PAGE_SIZE = 20
+
+// How the agents are listed to begin with: whoever worked a number most
+// recently is at the top, and moves there as soon as they do.
+const LATEST = { key: 'last_active_at', dir: 'desc' }
 
 // Each status keeps its colour here too: the counters and the table columns.
 const toneOf = (status) => getStatusMeta('lead', status).tone
@@ -55,7 +61,7 @@ export default function PerformancePage({
   const t = useT()
   const [tab, setTab] = useState('agents')
   // Held here so a counter can sort the agents table.
-  const [sort, setSort] = useState({ key: 'total', dir: 'desc' })
+  const [sort, setSort] = useState(LATEST)
 
   const totals = useMemo(
     () =>
@@ -72,14 +78,18 @@ export default function PerformancePage({
     [agentStats]
   )
 
-  // Tapping a counter puts the agents with the most of it at the top.
-  const sortBy = (key) => ({
-    selected: tab === 'agents' && sort.key === key,
-    onClick: () => {
-      setTab('agents')
-      setSort({ key, dir: 'desc' })
-    },
-  })
+  // Tapping a counter puts the agents with the most of it at the top. Tapping
+  // it again goes back to the latest first.
+  const sortBy = (key) => {
+    const selected = tab === 'agents' && sort.key === key
+    return {
+      selected,
+      onClick: () => {
+        setTab('agents')
+        setSort(selected ? LATEST : { key, dir: 'desc' })
+      },
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -136,9 +146,17 @@ export default function PerformancePage({
 
 function AgentsTable({ agentStats, managerNames, showManagerCol, onRevoke, onOpenAgent, sort, setSort }) {
   const t = useT()
+  const { lang } = useLanguage()
   const [query, setQuery] = useState('')
   const [show, setShow] = useState('all')
   const [page, setPage] = useState(1)
+  // A new order starts at its first page, whether it came from a heading here or
+  // a counter above.
+  const [pagedSort, setPagedSort] = useState(sort)
+  if (pagedSort !== sort) {
+    setPagedSort(sort)
+    setPage(1)
+  }
 
   const managerLabel = (a) =>
     a.manager_email ? managerNames?.get(a.manager_email) || a.manager_email : t('perf.unassignedManager')
@@ -151,12 +169,29 @@ function AgentsTable({ agentStats, managerNames, showManagerCol, onRevoke, onOpe
       sortable: true,
       sortValue: (a) => a.full_name || a.email,
       // A long name or email gives way before the table scrolls sideways.
-      className: 'min-w-44',
+      className: 'min-w-34',
       render: (a) => <Person shrink name={a.full_name} email={a.email} />,
     },
     ...(showManagerCol
       ? [{ key: 'manager', header: t('perf.manager'), sortable: true, sortValue: managerLabel, hideOnMobile: true, shrink: true, className: 'min-w-28', render: managerLabel }]
       : []),
+    {
+      key: 'last_active_at',
+      header: t('perf.updated'),
+      // Read like a figure: lined up on the right, newest first.
+      numeric: true,
+      sortable: true,
+      // An agent who has never worked a number comes after everyone who has.
+      sortValue: (a) => (a.last_active_at ? Date.parse(a.last_active_at) : 0),
+      render: (a) =>
+        a.last_active_at ? (
+          <time dateTime={a.last_active_at} title={formatWhen(a.last_active_at, t, lang)} className="whitespace-nowrap">
+            {formatLast(a.last_active_at, t, lang)}
+          </time>
+        ) : (
+          <span className="text-fg-subtle">—</span>
+        ),
+    },
     { key: 'total', header: t('perf.assigned'), numeric: true, sortable: true },
     { key: 'pending', header: t('perf.pending'), numeric: true, sortable: true, tone: toneOf('Pending') },
     { key: 'called', header: t('perf.called'), numeric: true, sortable: true, tone: toneOf('Called') },
@@ -172,7 +207,9 @@ function AgentsTable({ agentStats, managerNames, showManagerCol, onRevoke, onOpe
       (a) =>
         (show === 'all' || notStarted(a)) && (!q || a.email.toLowerCase().includes(q) || (a.full_name || '').toLowerCase().includes(q))
     )
-    return sortRows(rows, columns, sort)
+    // Agents level with each other (say, none has worked a number yet) go by
+    // how many numbers they hold.
+    return sortRows(sortRows(rows, columns, { key: 'total', dir: 'desc' }), columns, sort)
     // columns depend only on props already listed
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agentStats, query, show, sort, showManagerCol, managerNames])
@@ -213,10 +250,7 @@ function AgentsTable({ agentStats, managerNames, showManagerCol, onRevoke, onOpe
         rowKey="email"
         columns={columns}
         sort={sort}
-        onSortChange={(next) => {
-          setSort(next)
-          setPage(1)
-        }}
+        onSortChange={setSort}
         onRowClick={onOpenAgent}
         actions={
           onRevoke &&
@@ -243,49 +277,6 @@ function AgentsTable({ agentStats, managerNames, showManagerCol, onRevoke, onOpe
           <Pagination page={current} pageSize={PAGE_SIZE} total={filtered.length} onPageChange={setPage} />
         </div>
       )}
-    </Card>
-  )
-}
-
-function ManagersTable({ managerStats }) {
-  const t = useT()
-  const [query, setQuery] = useState('')
-  const q = query.trim().toLowerCase()
-  const rows = q
-    ? managerStats.filter((m) => m.email.toLowerCase().includes(q) || (m.full_name || '').toLowerCase().includes(q))
-    : managerStats
-
-  return (
-    <Card>
-      <div className="border-b border-line p-3 sm:p-4">
-        <Input
-          icon={Search}
-          type="search"
-          aria-label={t('perf.searchManagers')}
-          placeholder={t('perf.searchManagers')}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="sm:max-w-xs"
-        />
-      </div>
-      <DataTable
-        label={t('perf.managers')}
-        rows={rows}
-        rowKey="email"
-        initialSort={{ key: 'total_agents', dir: 'desc' }}
-        columns={[
-          {
-            key: 'email',
-            header: t('perf.manager'),
-            primary: true,
-            sortable: true,
-            render: (m) => <Person name={m.full_name} email={m.email} showEmail={false} />,
-          },
-          { key: 'total_agents', header: t('perf.teamSize'), numeric: true, sortable: true },
-          { key: 'unassigned_pool', header: t('perf.pool'), numeric: true, sortable: true },
-        ]}
-        empty={<EmptyState title={t('perf.noManagers')} />}
-      />
     </Card>
   )
 }

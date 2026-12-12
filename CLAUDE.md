@@ -10,6 +10,7 @@ Telemarketing CRM for one sales team: agents call leads, managers and admins han
 - Scripts (WhatsApp, SMS, birthday greeting) live in `message_scripts` (set up by `docs/database/2026-10-21-message-scripts.sql`): a person reads and changes only their own, everyone reads the company's (`owner = 'company'`), and an admin reads everyone's but changes only the company's.
 - Accounts are made only by the `create-user` Edge Function (`supabase/functions/create-user`): an admin makes any role, a manager only agents on their own team. Public sign-up is off, so don't call `auth.signUp`. A login with no staff role can do nothing (`docs/database/2026-11-05-staff-only-access.sql`); a new database function or table rule should keep it that way.
 - Notifications (web push) go out only through the `notify` Edge Function (`supabase/functions/notify`; tables and the daily job in `docs/database/2026-12-12-push-notifications.sql`). They show on lock screens, so never put a customer's name or number in one.
+- When an agent last worked is in `agent_activity` (`docs/database/2026-12-13-agent-activity.sql`), kept by a trigger that counts only changes agents make to their own numbers. Performance lists the latest first. Don't use `leads.updated_at` for that: handing out numbers and marking notes as reviewed change it too.
 - Keep behaviour as it is unless asked. Tapping Call marks a lead "Called"; that is how the team's numbers are counted.
 
 ## UI

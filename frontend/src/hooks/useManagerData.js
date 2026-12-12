@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../supabase'
 import { useEffect } from 'react'
+import { fetchLastActive } from './agentActivity'
 
 export function useManagerData(userEmail) {
   const queryClient = useQueryClient()
@@ -36,14 +37,15 @@ export function useManagerData(userEmail) {
 
       const setKeys = ['Set A', 'Set B', 'Set C', 'External / Manual'];
 
-      const [profilesRes, adminLeadsRes, countsRes] = await Promise.all([
+      const [profilesRes, adminLeadsRes, countsRes, lastActive] = await Promise.all([
         supabase.from('profiles').select('*').eq('manager_email', userEmail), // Fetch only my team
         supabase.from('leads')
           .select('id, lead_set, created_at')
           .eq('pool_owner', userEmail)
           .eq('assigned_to', 'unassigned')
           .eq('manager_reviewed', false),
-        supabase.rpc('get_set_counts', { p_owner: userEmail }) // Bulk fetch unassigned pool counts
+        supabase.rpc('get_set_counts', { p_owner: userEmail }), // Bulk fetch unassigned pool counts
+        fetchLastActive()
       ]);
 
       if (profilesRes.error) throw profilesRes.error;
@@ -68,6 +70,7 @@ export function useManagerData(userEmail) {
           email: agent.email,
           full_name: agent.full_name || null,
           contact_number: agent.contact_number || null,
+          last_active_at: lastActive.get(agent.email) ?? null,
           total: 0, accepted: 0, pending: 0, called: 0, whatsapp: 0, rejected: 0, thinking: 0, invalid: 0
         }
       });

@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../supabase'
 import { useEffect } from 'react'
+import { fetchLastActive } from './agentActivity'
 
 export function useGMData(userEmail) {
   const queryClient = useQueryClient()
@@ -68,8 +69,9 @@ export function useGMData(userEmail) {
       } else {
         dependentPromises.push(Promise.resolve({ data: [] }));
       }
+      dependentPromises.push(fetchLastActive());
 
-      const [managerCountResults, groupedStatsRes] = await Promise.all(dependentPromises);
+      const [managerCountResults, groupedStatsRes, lastActive] = await Promise.all(dependentPromises);
 
       if (managerCountResults.error) throw managerCountResults.error;
       if (groupedStatsRes.error) throw groupedStatsRes.error;
@@ -101,6 +103,7 @@ export function useGMData(userEmail) {
           email: agent.email,
           full_name: agent.full_name || null,
           contact_number: agent.contact_number || null,
+          last_active_at: lastActive.get(agent.email) ?? null,
           manager_email: agent.manager_email || null,
           manager: agent.manager_email || 'Unassigned',
           total: 0, accepted: 0, pending: 0, called: 0, whatsapp: 0, rejected: 0, thinking: 0, invalid: 0

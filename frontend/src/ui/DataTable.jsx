@@ -214,7 +214,8 @@ export function DataTable({
                         className={cn(
                           'inline-flex items-center gap-1 rounded-control hover:text-fg',
                           active && 'text-fg',
-                          align === 'right' && 'flex-row-reverse',
+                          // A heading long enough to wrap keeps to its column's side.
+                          align === 'right' ? 'flex-row-reverse text-right' : 'text-left',
                           focusRing
                         )}
                       >

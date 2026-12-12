@@ -36,13 +36,21 @@ export function Avatar({ name, email, size = 'md', className }) {
 export function Person({ name, email, showEmail = true, shrink = false, className }) {
   // `truncate` holds a table column open at the full length of the text. A
   // one-line clamp that may break anywhere looks the same but lets it narrow.
+  // What it cuts off shows on hover.
   const line = shrink ? 'line-clamp-1 break-all' : 'block truncate'
+  const full = (text) => (shrink ? text : undefined)
   return (
     <span className={cn('inline-flex min-w-0 max-w-full items-center gap-2.5', className)}>
       <Avatar name={name} email={email} size="sm" />
       <span className="min-w-0">
-        <span className={line}>{name || email}</span>
-        {showEmail && name && <span className={cn(line, 'text-xs font-normal text-fg-subtle')}>{email}</span>}
+        <span className={line} title={full(name || email)}>
+          {name || email}
+        </span>
+        {showEmail && name && (
+          <span className={cn(line, 'text-xs font-normal text-fg-subtle')} title={full(email)}>
+            {email}
+          </span>
+        )}
       </span>
     </span>
   )

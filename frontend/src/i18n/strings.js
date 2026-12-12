@@ -285,6 +285,7 @@ export const STRINGS = {
 
     'time.today': 'Today at {time}',
     'time.yesterday': 'Yesterday at {time}',
+    'time.yesterdayOnly': 'Yesterday',
     'time.on': '{date} at {time}',
 
     'customers.title': 'Customers',
@@ -490,6 +491,7 @@ export const STRINGS = {
     'perf.accepted': 'Accepted',
     'perf.agent': 'Agent',
     'perf.manager': 'Manager',
+    'perf.updated': 'Updated',
     'perf.agents': 'Agents',
     'perf.managers': 'Managers',
     'perf.charts': 'Charts',
@@ -1132,6 +1134,7 @@ export const STRINGS = {
 
     'time.today': 'Hari ini, {time}',
     'time.yesterday': 'Semalam, {time}',
+    'time.yesterdayOnly': 'Semalam',
     'time.on': '{date}, {time}',
 
     'customers.title': 'Pelanggan',
@@ -1331,6 +1334,7 @@ export const STRINGS = {
     'perf.accepted': 'Diterima',
     'perf.agent': 'Ejen',
     'perf.manager': 'Pengurus',
+    'perf.updated': 'Kemas kini',
     'perf.agents': 'Ejen',
     'perf.managers': 'Pengurus',
     'perf.charts': 'Carta',
