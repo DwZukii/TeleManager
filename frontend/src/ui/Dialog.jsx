@@ -119,7 +119,7 @@ export function Dialog({
     <RDialog.Root open={open} onOpenChange={onOpenChange} modal={modal}>
       {trigger && <RDialog.Trigger asChild>{trigger}</RDialog.Trigger>}
       <RDialog.Portal>
-        <RDialog.Overlay className="fixed inset-0 z-40 bg-brand/40 animate-fade-in motion-reduce:animate-none" />
+        <RDialog.Overlay className="fixed inset-0 z-40 bg-scrim animate-fade-in motion-reduce:animate-none" />
         <RDialog.Content
           ref={contentRef}
           onOpenAutoFocus={focusFirst}

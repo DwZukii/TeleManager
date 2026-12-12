@@ -7,6 +7,7 @@ Read this before adding or changing a screen. The full background is in `docs/ui
 Quiet and text-first. The screen should read like a well-kept ledger, not a marketing page.
 
 - **Colour.** Navy (`brand`) does the work: primary buttons, links, selected state. Gold (`accent`) is used sparingly: the active tab underline, badge counts, the focus outline on fields. Buttons, links, chips and tabs get a navy focus outline, which shows on white. The page sits on sand (`canvas`), content on white (`surface`).
+- **Light and dark.** Light is the default for everyone, whatever the phone or computer is set to; dark is a choice in Settings (`hooks/useTheme.js`), kept on the device. Both use the same token names, so never write a `dark:` class or read `prefers-color-scheme`: use the right token and check the screen in both. The component review page (`/?ui`) has a switch.
 - **Type.** DM Sans, self-hosted. Weights 400, 500 and 600 only. Sizes `text-xs`, `text-sm`, `text-base`, `text-xl`, `text-2xl`.
 - **Shape.** Two radii: `rounded-control` (8px, inputs, buttons, badges) and `rounded-card` (12px, cards, dialogs). `rounded-full` for avatars and dots.
 - **Depth.** Cards use a border, not a shadow. Only things that float get a shadow: `shadow-popover` (menus, pickers, toasts) and `shadow-dialog`.
@@ -16,7 +17,7 @@ ESLint enforces the "never" list on every string in `src/`. If lint flags a clas
 
 ## Tokens
 
-All defined once in `frontend/src/index.css` under `@theme`.
+All defined in `frontend/src/index.css`: light values under `@theme`, dark ones in the `data-theme="dark"` block. A new colour needs both.
 
 | Use | Classes |
 |---|---|
@@ -24,8 +25,9 @@ All defined once in `frontend/src/index.css` under `@theme`.
 | Text | `text-fg`, `text-fg-muted`, `text-fg-subtle` (all pass 4.5:1) |
 | Lines | `border-line`, `border-line-strong` |
 | Brand | `bg-brand`, `hover:bg-brand-hover`, `bg-brand-subtle`, `text-on-brand` |
-| Accent | `bg-accent`, `bg-accent-subtle`, `text-on-accent` |
+| Accent | `bg-accent` with `text-on-accent`, `bg-accent-subtle` with `text-accent-ink` |
 | Status | `text-success` / `bg-success-subtle`, same for `info`, `warning`, `danger` |
+| Behind dialogs | `bg-scrim` |
 | Charts | `chart-1`, `chart-2`, `chart-3` (checked for colour-blind separation; charts keep a legend and a table view) |
 | Layers | `z-10` sticky bars, `z-40` overlays and dialogs, `z-50` popovers and toasts |
 | Motion | `animate-fade-in`, `animate-pop-in`, `animate-sheet-in`, `animate-drawer-in`, overlays only, always with `motion-reduce:animate-none` |
@@ -70,7 +72,7 @@ Agents work on phones all day, and admins and managers use both. Every screen is
 - Tap targets at least 44px on phones (`Button size="lg"` for the main action).
 - `DataTable` handles the phone layout; don't build a second mobile list.
 - Agents get bottom tabs; everyone else gets the slide-in menu.
-- Every role has a Settings page (`roles/shared/SettingsPage.jsx`) in sections (`SettingsSection`): Account, Messages (WhatsApp app and birthday greeting for agents, managers and admins; agents also get their own lead scripts), Display (language, text size), Help, then Sign out. Text size sets the root font size, so size things in rem (Tailwind's defaults) and they scale with it. The profile button only links to Settings and signs out. Agents' bottom bar stays at three tabs: a nav item with `tab: false` shows in the sidebar but not there.
+- Every role has a Settings page (`roles/shared/SettingsPage.jsx`) in sections (`SettingsSection`): Account, Messages (WhatsApp app and birthday greeting for agents, managers and admins; agents also get their own lead scripts), Display (language, light or dark, text size), Help, then Sign out. Text size sets the root font size, so size things in rem (Tailwind's defaults) and they scale with it. The profile button only links to Settings and signs out. Agents' bottom bar stays at three tabs: a nav item with `tab: false` shows in the sidebar but not there.
 
 ## Accessibility
 

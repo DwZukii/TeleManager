@@ -6,6 +6,7 @@ import { useLanguage, useT } from '../../i18n/useT'
 import { isAndroid, isIOS, setWaBusiness, useWaBusiness } from '../../hooks/useWaBusiness'
 import { useMyScript, useSaveScript, useStandardScript } from '../../hooks/useMyScript'
 import { TEXT_SIZES, setTextSize, useTextSize } from '../../hooks/useTextSize'
+import { THEMES, setTheme, useTheme } from '../../hooks/useTheme'
 import ProfileDialog from '../../shell/ProfileDialog'
 import PasswordDialog from '../../shell/PasswordDialog'
 import FeedbackDialog from '../../shell/FeedbackDialog'
@@ -50,6 +51,7 @@ export default function SettingsPage({ userEmail, userRole, onLogout, canReport 
   const t = useT()
   const { lang, setLang } = useLanguage()
   const textSize = useTextSize()
+  const theme = useTheme()
   const [dialog, setDialog] = useState(null)
   const close = (open) => !open && setDialog(null)
   const action = 'max-sm:h-11'
@@ -87,6 +89,14 @@ export default function SettingsPage({ userEmail, userRole, onLogout, canReport 
                 { value: 'en', label: t('lang.en') },
                 { value: 'ms', label: t('lang.ms') },
               ]}
+            />
+          </Row>
+          <Row title={t('settings.theme')} body={t('settings.themeBody')}>
+            <SegmentedControl
+              label={t('settings.theme')}
+              value={theme}
+              onChange={setTheme}
+              options={THEMES.map((name) => ({ value: name, label: t(`theme.${name}`) }))}
             />
           </Row>
           <Row title={t('settings.textSize')} body={t('settings.textSizeBody')}>

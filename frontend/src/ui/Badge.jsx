@@ -9,7 +9,7 @@ const TONES = {
   warning: 'bg-warning-subtle text-warning',
   danger: 'bg-danger-subtle text-danger',
   whatsapp: 'bg-whatsapp-subtle text-whatsapp',
-  accent: 'bg-accent-subtle text-on-accent',
+  accent: 'bg-accent-subtle text-accent-ink',
   solid: 'bg-success text-on-brand',
 }
 

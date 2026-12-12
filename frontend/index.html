@@ -8,6 +8,20 @@
          zoomed afterwards, which made dialogs look too wide for the phone. The cost: no
          pinch-zoom on Android. iPhones ignore it for pinching. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <!-- The app is light unless dark is chosen in Settings. "only" stops Chrome on a phone
+         in dark mode from darkening the page by itself, which made it look black. -->
+    <meta name="color-scheme" content="only light" />
+    <script>
+      // The saved choice, applied before the first paint. Same key as hooks/useTheme.js.
+      try {
+        if (localStorage.getItem('telemanager_theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark'
+          document.querySelector('meta[name="color-scheme"]').content = 'dark'
+        }
+      } catch {
+        // storage unavailable: stay light
+      }
+    </script>
     <title>Tele Manager</title>
   </head>
   <body>

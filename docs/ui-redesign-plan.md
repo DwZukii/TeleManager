@@ -116,7 +116,7 @@ Real strings currently in the product:
 
 ### Non-goals
 
-- No dark mode. It doubles the QA surface and nobody has asked for it.
+- No dark mode. It doubles the QA surface and nobody has asked for it. (Changed in December 2026: the owner asked for it, because phones in dark mode were turning the app black. It is now a choice in Settings, with light as the default.)
 - No new features, charts or dashboards beyond what is listed in section 8.
 - No TypeScript migration, no state-management change. React Query stays.
 - No database or RLS changes, except where section 8 calls one out explicitly.

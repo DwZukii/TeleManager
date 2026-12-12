@@ -15,6 +15,7 @@ import {
 import LanguageProvider from '../../i18n/LanguageProvider'
 import { useLanguage, useT } from '../../i18n/useT'
 import { LANGUAGES } from '../../i18n/strings'
+import { setTheme, useTheme } from '../../hooks/useTheme'
 import {
   Avatar,
   Badge,
@@ -86,6 +87,7 @@ const SECTIONS = [
 
 function GalleryPage() {
   const { lang, setLang } = useLanguage()
+  const theme = useTheme()
 
   return (
     <div className="min-h-screen bg-canvas font-sans text-fg">
@@ -100,6 +102,15 @@ function GalleryPage() {
             value={lang}
             onChange={setLang}
             options={LANGUAGES.map((l) => ({ value: l.code, label: l.code === 'en' ? 'English' : 'BM' }))}
+          />
+          <SegmentedControl
+            label="Theme"
+            value={theme}
+            onChange={setTheme}
+            options={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+            ]}
           />
         </div>
         <nav className="mx-auto flex max-w-6xl gap-4 overflow-x-auto px-4 pb-2 text-sm text-fg-muted [scrollbar-width:none] sm:px-6">

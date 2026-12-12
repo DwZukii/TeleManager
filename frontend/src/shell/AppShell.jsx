@@ -109,7 +109,7 @@ export default function AppShell({ nav, bottomTabs = false, userEmail, userRole,
       {!bottomTabs && (
         <RDialog.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
           <RDialog.Portal>
-            <RDialog.Overlay className="fixed inset-0 z-40 bg-brand/40 animate-fade-in motion-reduce:animate-none lg:hidden" />
+            <RDialog.Overlay className="fixed inset-0 z-40 bg-scrim animate-fade-in motion-reduce:animate-none lg:hidden" />
             <RDialog.Content
               aria-describedby={undefined}
               className="fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col bg-surface font-sans text-fg shadow-dialog animate-drawer-in focus:outline-hidden motion-reduce:animate-none lg:hidden"

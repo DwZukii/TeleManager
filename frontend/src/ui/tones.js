@@ -94,5 +94,5 @@ export const TONE_LABEL = {
   success: 'text-success',
   solid: 'text-success',
   danger: 'text-danger',
-  accent: 'text-on-accent',
+  accent: 'text-accent-ink',
 }

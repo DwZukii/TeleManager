@@ -236,7 +236,7 @@ export function Tour({ open, steps, step, onStepChange, onClose, label }) {
         onMouseDown={(event) => event.preventDefault()}
       >
         <rect width="100%" height="100%" className="fill-transparent" />
-        <path d={dimPath(vw, vh, hole)} fillRule="evenodd" className="fill-brand/40" />
+        <path d={dimPath(vw, vh, hole)} fillRule="evenodd" className="fill-scrim" />
         {hole && (
           <rect x={hole.x} y={hole.y} width={hole.w} height={hole.h} rx={Math.min(RADIUS, hole.w / 2, hole.h / 2)} className="fill-none stroke-accent" strokeWidth={2} />
         )}

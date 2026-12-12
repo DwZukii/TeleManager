@@ -32,7 +32,10 @@
   --color-accent: #f5a524;
   --color-accent-hover: #ffbf47;
   --color-accent-subtle: #fff3dc;
-  --color-on-accent: #3d2a00;
+  --color-on-accent: #3d2a00;     /* on solid gold */
+  --color-accent-ink: #3d2a00;    /* on accent-subtle */
+
+  --color-scrim: rgb(10 31 61 / 0.4); /* behind dialogs, the phone menu and the tour */
 
   /* status tones: text colour + pale background */
   --color-info: #1b4079;
@@ -77,8 +80,8 @@
   --radius-card: 12px;
 
   /* depth: only things that float get a shadow */
-  --shadow-popover: 0 0 0 1px rgb(10 31 61 / 0.06), 0 6px 20px rgb(10 31 61 / 0.1);
-  --shadow-dialog: 0 0 0 1px rgb(10 31 61 / 0.06), 0 20px 56px rgb(10 31 61 / 0.22);
+  --shadow-popover: 0 0 0 1px var(--shadow-edge), 0 6px 20px var(--shadow-near);
+  --shadow-dialog: 0 0 0 1px var(--shadow-edge), 0 20px 56px var(--shadow-far);
 
   /* motion: overlays only */
   --animate-fade-in: fade-in 120ms ease-out;
@@ -110,6 +113,76 @@
 }
 
 @layer base {
+  /* "only light": the app looks the same whatever the phone is set to, and
+     Chrome doesn't darken it by itself. Dark is a choice in Settings. */
+  html {
+    color-scheme: only light;
+    --shadow-edge: rgb(10 31 61 / 0.06);
+    --shadow-near: rgb(10 31 61 / 0.1);
+    --shadow-far: rgb(10 31 61 / 0.22);
+  }
+
+  /* Dark (hooks/useTheme.js). The same names with other values, so no screen
+     needs its own dark styles. Brand, success and danger turn pale here and
+     `on-brand` turns navy, so both a filled button and a link stay readable.
+     Every text colour passes 4.5:1 on the backgrounds it is used on. */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-canvas: #0f1621;
+    --color-surface: #18212f;
+    --color-sunken: #121a26;
+
+    --color-fg: #e8ecf3;
+    --color-fg-muted: #b4bfcf;
+    --color-fg-subtle: #94a1b5;
+
+    --color-line: #2a3547;
+    --color-line-strong: #425068;
+
+    --color-brand: #b0cbf1;
+    --color-brand-hover: #c8dbf6;
+    --color-brand-subtle: #22314a;
+    --color-on-brand: #0a1f3d;
+
+    --color-accent-subtle: #3a2c12;
+    --color-accent-ink: #f3c267;
+
+    --color-info: #9dc0f0;
+    --color-info-subtle: #1c2d48;
+    --color-success: #63c9a2;
+    --color-success-subtle: #14352b;
+    --color-warning: #ecbc68;
+    --color-warning-subtle: #382b12;
+    --color-danger: #f39a8b;
+    --color-danger-hover: #f7b5a9;
+    --color-danger-subtle: #42231f;
+    --color-whatsapp: #7bd496;
+    --color-whatsapp-subtle: #183620;
+
+    --color-neutral-halo: #263143;
+    --color-info-line: #4a74ad;
+    --color-info-halo: #233a5d;
+    --color-whatsapp-line: #3f8a57;
+    --color-whatsapp-halo: #1d452a;
+    --color-warning-line: #96712c;
+    --color-warning-halo: #473716;
+    --color-success-line: #3a8a70;
+    --color-success-halo: #1a4538;
+    --color-danger-line: #a65c4f;
+    --color-danger-halo: #552d27;
+    --color-accent-line: #a57a26;
+    --color-accent-halo: #4a3816;
+
+    --color-chart-1: #4f93e6;
+    --color-chart-3: #2db984;
+
+    --color-scrim: rgb(0 0 0 / 0.6);
+    --shadow-edge: rgb(255 255 255 / 0.1);
+    --shadow-near: rgb(0 0 0 / 0.4);
+    --shadow-far: rgb(0 0 0 / 0.6);
+  }
+
   html,
   body {
     background-color: var(--color-canvas);
